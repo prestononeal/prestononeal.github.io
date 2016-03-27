@@ -2,11 +2,16 @@
 	font-family: 'Oswald';
 	background-color: #0E4A4D;
 	color: #FFD1AA;
+	text-align: center;
 }
 
 h1 {
-	text-align: center;
 	font-size: 4em;
+	margin-bottom: 0
+}
+
+h2 {
+	margin-top: 0;
 }
 
 .social {
