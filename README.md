@@ -1,1 +1,0 @@
-Personal landing page.
