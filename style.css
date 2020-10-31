@@ -1,0 +1,12 @@
+.logo__cursor {
+  background: #496A9A;
+}
+
+.footer .logo {
+  display: none;
+}
+
+.footer .copyright {
+  margin-left: auto;
+  margin-right: auto;
+}
