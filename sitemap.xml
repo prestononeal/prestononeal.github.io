@@ -3,21 +3,16 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   
   <url>
-    <loc>https://prestononeal.com/about/</loc>
-    <lastmod>2020-11-01T00:27:45-07:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://prestononeal.com/</loc>
+    <loc>https://www.prestononeal.com/</loc>
     <priority>0</priority>
   </url>
   
   <url>
-    <loc>https://prestononeal.com/categories/</loc>
+    <loc>https://www.prestononeal.com/categories/</loc>
   </url>
   
   <url>
-    <loc>https://prestononeal.com/tags/</loc>
+    <loc>https://www.prestononeal.com/tags/</loc>
   </url>
   
 </urlset>
