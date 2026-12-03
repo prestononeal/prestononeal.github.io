@@ -3,6 +3,9 @@ const HIT_RATE_WINDOW_SEC = 600; // 10 minutes
 const HIT_RATE_MAX = 30;
 const GUESTBOOK_RATE_WINDOW_SEC = 3600; // 1 hour
 const GUESTBOOK_RATE_MAX = 5;
+const MAX_RATE_WINDOW_SEC = Math.max(HIT_RATE_WINDOW_SEC, GUESTBOOK_RATE_WINDOW_SEC);
+const MAX_GUESTBOOK_BODY_BYTES = 4096;
+const RATE_LIMIT_PRUNE_PROBABILITY = 0.05;
 
 function parseAllowedOrigins(env) {
   const raw =
@@ -72,32 +75,92 @@ function getClientIp(request) {
   );
 }
 
+export async function pruneExpiredRateLimits(db, nowSec = Math.floor(Date.now() / 1000)) {
+  const cutoff = nowSec - MAX_RATE_WINDOW_SEC;
+  await db
+    .prepare("DELETE FROM rate_limits WHERE window_start <= ?")
+    .bind(cutoff)
+    .run();
+}
+
 async function checkAndBumpRateLimit(db, key, windowSec, maxCount) {
   const nowSec = Math.floor(Date.now() / 1000);
-  const existing = await db
-    .prepare("SELECT count, window_start FROM rate_limits WHERE key = ?")
-    .bind(key)
+
+  // Single atomic upsert avoids check-then-update races under concurrent bursts.
+  const row = await db
+    .prepare(
+      `INSERT INTO rate_limits (key, count, window_start)
+       VALUES (?, 1, ?)
+       ON CONFLICT(key) DO UPDATE SET
+         count = CASE
+           WHEN ? - rate_limits.window_start >= ? THEN 1
+           ELSE rate_limits.count + 1
+         END,
+         window_start = CASE
+           WHEN ? - rate_limits.window_start >= ? THEN ?
+           ELSE rate_limits.window_start
+         END
+       RETURNING count`
+    )
+    .bind(key, nowSec, nowSec, windowSec, nowSec, windowSec, nowSec)
     .first();
 
-  if (!existing || nowSec - existing.window_start >= windowSec) {
-    await db
-      .prepare(
-        "INSERT INTO rate_limits (key, count, window_start) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, window_start = excluded.window_start"
-      )
-      .bind(key, nowSec)
-      .run();
-    return true;
+  // Opportunistically prune expired IP buckets so the table stays bounded.
+  if (Math.random() < RATE_LIMIT_PRUNE_PROBABILITY) {
+    await pruneExpiredRateLimits(db, nowSec);
   }
 
-  if (existing.count >= maxCount) {
-    return false;
+  return row ? Number(row.count) <= maxCount : true;
+}
+
+async function readJsonBodyWithLimit(request, maxBytes) {
+  const contentLength = request.headers.get("Content-Length");
+  if (contentLength !== null) {
+    const declared = Number.parseInt(contentLength, 10);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      return { ok: false, status: 413, error: "Request body is too large." };
+    }
   }
 
-  await db
-    .prepare("UPDATE rate_limits SET count = count + 1 WHERE key = ?")
-    .bind(key)
-    .run();
-  return true;
+  if (!request.body) {
+    return { ok: false, status: 400, error: "Invalid JSON payload." };
+  }
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { ok: false, status: 413, error: "Request body is too large." };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    const body = JSON.parse(new TextDecoder().decode(combined));
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return { ok: false, status: 400, error: "Invalid request body." };
+    }
+    return { ok: true, body };
+  } catch (_err) {
+    return { ok: false, status: 400, error: "Invalid JSON payload." };
+  }
 }
 
 function normalizeWebsite(raw) {
@@ -199,16 +262,11 @@ async function handleGetGuestbook(request, env) {
 }
 
 async function handlePostGuestbook(request, env) {
-  let body;
-  try {
-    body = await request.json();
-  } catch (_err) {
-    return jsonResponse({ error: "Invalid JSON payload." }, 400, request, env);
+  const parsed = await readJsonBodyWithLimit(request, MAX_GUESTBOOK_BODY_BYTES);
+  if (!parsed.ok) {
+    return jsonResponse({ error: parsed.error }, parsed.status, request, env);
   }
-
-  if (!body || typeof body !== "object") {
-    return jsonResponse({ error: "Invalid request body." }, 400, request, env);
-  }
+  const { body } = parsed;
 
   // Silently accept honeypot-tripped bot submissions without saving them.
   if (typeof body.honeypot === "string" && body.honeypot.trim().length > 0) {

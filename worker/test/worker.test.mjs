@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import worker from "../src/index.js";
+import worker, { pruneExpiredRateLimits } from "../src/index.js";
 import { createSqliteD1Adapter } from "../dev-server.mjs";
 
 function makeRequest(path, { method = "GET", body, origin = "https://www.prestononeal.com", ip = "203.0.113.10", auth } = {}) {
@@ -220,5 +220,93 @@ describe("prestononeal-api Cloudflare Worker", () => {
 
     const list = await worker.fetch(makeRequest("/api/guestbook"), env);
     assert.equal((await list.json()).total, 0);
+  });
+
+  it("rejects oversized guestbook request bodies with 413", async () => {
+    const huge = { name: "Big", message: "a".repeat(5000) };
+    const oversized = await worker.fetch(
+      makeRequest("/api/guestbook", {
+        method: "POST",
+        body: huge,
+      }),
+      env
+    );
+    assert.equal(oversized.status, 413);
+
+    const declaredOversized = new Request("https://api.prestononeal.com/api/guestbook", {
+      method: "POST",
+      headers: {
+        Origin: "https://www.prestononeal.com",
+        "Content-Type": "application/json",
+        "Content-Length": "999999",
+        "CF-Connecting-IP": "203.0.113.55",
+      },
+      body: JSON.stringify({ name: "Test", message: "Hi" }),
+    });
+    const declaredRes = await worker.fetch(declaredOversized, env);
+    assert.equal(declaredRes.status, 413);
+  });
+
+  it("resets expired rate-limit windows and prunes stale rows", async () => {
+    const nowSec = Math.floor(Date.now() / 1000);
+    await db
+      .prepare("INSERT INTO rate_limits (key, count, window_start) VALUES (?, ?, ?)")
+      .bind("gb:stale-key", 5, nowSec - 7200)
+      .run();
+    await db
+      .prepare("INSERT INTO rate_limits (key, count, window_start) VALUES (?, ?, ?)")
+      .bind("gb:active-key", 2, nowSec - 60)
+      .run();
+
+    await pruneExpiredRateLimits(db, nowSec);
+
+    const stale = await db
+      .prepare("SELECT key FROM rate_limits WHERE key = ?")
+      .bind("gb:stale-key")
+      .first();
+    const active = await db
+      .prepare("SELECT key FROM rate_limits WHERE key = ?")
+      .bind("gb:active-key")
+      .first();
+
+    assert.equal(stale, null);
+    assert.deepEqual(active, { key: "gb:active-key" });
+
+    // Also verify an expired rate-limit bucket resets atomically on the next POST.
+    for (let i = 0; i < 5; i++) {
+      const r = await worker.fetch(
+        makeRequest("/api/guestbook", {
+          method: "POST",
+          ip: "198.51.100.99",
+          body: { name: `U${i}`, message: `Msg ${i}` },
+        }),
+        env
+      );
+      assert.equal(r.status, 201);
+    }
+    const blocked = await worker.fetch(
+      makeRequest("/api/guestbook", {
+        method: "POST",
+        ip: "198.51.100.99",
+        body: { name: "U5", message: "Should be blocked" },
+      }),
+      env
+    );
+    assert.equal(blocked.status, 429);
+
+    await db
+      .prepare("UPDATE rate_limits SET window_start = ? WHERE key LIKE 'gb:%'")
+      .bind(nowSec - 3601)
+      .run();
+
+    const afterReset = await worker.fetch(
+      makeRequest("/api/guestbook", {
+        method: "POST",
+        ip: "198.51.100.99",
+        body: { name: "U6", message: "Allowed after window reset" },
+      }),
+      env
+    );
+    assert.equal(afterReset.status, 201);
   });
 });
