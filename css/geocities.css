@@ -1,0 +1,889 @@
+/* ==========================================================================
+   PRESTONONEAL.COM — 90s GeoCities Edition
+   Tasteful circa-1997 personal homepage aesthetic with modern reliability.
+   ========================================================================== */
+
+:root {
+  --bg-space: #000022;
+  --panel-bg: #080834;
+  --panel-bg-alt: #0d0d44;
+  --panel-inset: #04041c;
+  --border-light: #d0d8e8;
+  --border-mid: #8090b0;
+  --border-dark: #2c3858;
+  --titlebar-navy: #000080;
+  --titlebar-navy-end: #1044a8;
+  --titlebar-teal: #006666;
+  --titlebar-teal-end: #009999;
+  --text-main: #f0f4ff;
+  --text-muted: #b8c6e8;
+  --accent-gold: #ffd700;
+  --accent-lime: #39ff14;
+  --link-cyan: #00ffff;
+  --link-visited: #e099ff;
+  --link-hover: #ffff00;
+  --win95-grey: #c0c0c0;
+  --win95-dark: #808080;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 18px 12px 28px;
+  min-height: 100vh;
+  color: var(--text-main);
+  background-color: var(--bg-space);
+  /* Handcrafted seamless 160x160 pixel starfield tile */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' shape-rendering='crispEdges'%3E%3Crect width='160' height='160' fill='%23000022'/%3E%3Crect x='14' y='18' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='52' y='10' width='1' height='1' fill='%2399ccff'/%3E%3Crect x='98' y='24' width='2' height='2' fill='%23ffff99'/%3E%3Crect x='140' y='14' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='28' y='56' width='1' height='1' fill='%2366ffff'/%3E%3Crect x='76' y='48' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='122' y='62' width='1' height='1' fill='%23ccccff'/%3E%3Crect x='10' y='96' width='2' height='2' fill='%2399ccff'/%3E%3Crect x='46' y='112' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='86' y='92' width='1' height='1' fill='%23ffffaa'/%3E%3Crect x='134' y='104' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='64' y='142' width='2' height='2' fill='%2366ffff'/%3E%3Crect x='114' y='138' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='150' y='148' width='1' height='1' fill='%23ffd700'/%3E%3Crect x='24' y='136' width='1' height='1' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--link-cyan);
+  text-decoration: underline;
+}
+
+a:visited {
+  color: var(--link-visited);
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--link-hover);
+  outline: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px dotted var(--link-hover);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Main 800x600-Era Outer Frame
+   ========================================================================== */
+
+.page-frame {
+  max-width: 800px;
+  margin: 0 auto;
+  background-color: #050526;
+  border: 3px ridge var(--border-light);
+  box-shadow: 0 0 0 2px #000014, 0 8px 28px rgba(0, 0, 0, 0.75);
+}
+
+/* ==========================================================================
+   Top Banner & Marquee
+   ========================================================================== */
+
+.site-header {
+  padding: 16px 16px 12px;
+  text-align: center;
+  background: linear-gradient(180deg, #0b0b4a 0%, #050528 100%);
+  border-bottom: 3px ridge var(--border-mid);
+}
+
+.banner-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.site-title {
+  margin: 0;
+  font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--accent-gold);
+  text-shadow:
+    2px 2px 0 #990066,
+    -1px -1px 0 #008080,
+    0 0 12px rgba(255, 215, 0, 0.35);
+}
+
+.site-subtitle {
+  margin: 4px 0 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.9rem;
+  color: #a8e6ff;
+  letter-spacing: 0.06em;
+}
+
+.sparkle-star {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  animation: retro-twinkle 2.2s steps(2, end) infinite;
+}
+
+.sparkle-star--delay {
+  animation-delay: 1.1s;
+}
+
+@keyframes retro-twinkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(0.88);
+  }
+}
+
+/* Marquee Ticker */
+.marquee-bar {
+  overflow: hidden;
+  background-color: #000000;
+  border-bottom: 2px ridge var(--border-mid);
+  padding: 5px 0;
+  white-space: nowrap;
+}
+
+.marquee-track {
+  display: inline-block;
+  padding-left: 100%;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-lime);
+  letter-spacing: 0.05em;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.marquee-bar:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* ==========================================================================
+   Two-Column Classic Frameset-Style Grid
+   ========================================================================== */
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  align-items: start;
+}
+
+.sidebar,
+.main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Retro Beveled Panels
+   ========================================================================== */
+
+.panel {
+  background-color: var(--panel-bg);
+  border: 2px ridge var(--border-light);
+}
+
+.panel-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  background: linear-gradient(90deg, var(--titlebar-navy) 0%, var(--titlebar-navy-end) 100%);
+  border-bottom: 2px solid var(--border-dark);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.panel-titlebar--teal {
+  background: linear-gradient(90deg, var(--titlebar-teal) 0%, var(--titlebar-teal-end) 100%);
+}
+
+.panel-titlebar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.panel-body {
+  padding: 12px;
+}
+
+.panel-body--compact {
+  padding: 10px;
+}
+
+/* ==========================================================================
+   Sidebar: Navigation, Quick Info & Hit Counter
+   ========================================================================== */
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  background-color: var(--panel-bg-alt);
+  border: 2px outset var(--border-mid);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--link-cyan);
+}
+
+.nav-link:visited {
+  color: var(--link-cyan);
+}
+
+.nav-link:hover {
+  background-color: #161666;
+  color: var(--link-hover);
+  border-color: var(--accent-gold);
+}
+
+.nav-link:active {
+  border-style: inset;
+}
+
+.nav-link-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.new-badge {
+  display: inline-block;
+  padding: 1px 4px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffff00;
+  background-color: #cc0000;
+  border: 1px solid #ffff00;
+  animation: badge-blink 1.4s steps(2, end) infinite;
+}
+
+@keyframes badge-blink {
+  0%, 100% {
+    background-color: #cc0000;
+    color: #ffff00;
+  }
+  50% {
+    background-color: #ffff00;
+    color: #cc0000;
+  }
+}
+
+/* Quick Profile Table */
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.78rem;
+}
+
+.info-table tr + tr td,
+.info-table tr + tr th {
+  border-top: 1px dotted #354778;
+}
+
+.info-table th {
+  text-align: left;
+  color: var(--accent-gold);
+  font-weight: 700;
+  padding: 4px 4px 4px 0;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.info-table td {
+  color: var(--text-main);
+  padding: 4px 0;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent-lime);
+  border: 1px solid #004400;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* 7-Segment / LED Odometer Hit Counter */
+.counter-box {
+  text-align: center;
+}
+
+.counter-label {
+  margin: 0 0 8px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.odometer {
+  display: inline-flex;
+  gap: 3px;
+  padding: 6px 7px;
+  background-color: #020202;
+  border: 3px inset #909090;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.95);
+}
+
+.odometer-digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 30px;
+  background: linear-gradient(180deg, #0b160b 0%, #030803 50%, #0a140a 100%);
+  border: 1px solid #263826;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent-lime);
+  text-shadow: 0 0 6px rgba(57, 255, 20, 0.75);
+  line-height: 1;
+}
+
+.counter-caption {
+  margin: 7px 0 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.7rem;
+  color: #93a8d8;
+}
+
+/* ==========================================================================
+   Main Column: About / Hero & Contact Links
+   ========================================================================== */
+
+.hero-layout {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.portrait-frame {
+  flex-shrink: 0;
+  padding: 6px;
+  background-color: var(--win95-grey);
+  border: 3px ridge var(--accent-gold);
+  box-shadow: inset 0 0 0 2px #404040;
+}
+
+.portrait-img {
+  display: block;
+  width: 112px;
+  height: 112px;
+  background-color: #0e1038;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.hero-text h2 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  color: var(--accent-gold);
+}
+
+.hero-text p {
+  margin: 0 0 8px;
+}
+
+.hero-text p:last-child {
+  margin-bottom: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+/* Contact & Links Grid */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 8px;
+  background-color: var(--panel-bg-alt);
+  border: 2px outset var(--border-light);
+  text-decoration: none;
+  color: var(--link-cyan);
+}
+
+.contact-card:visited {
+  color: var(--link-cyan);
+}
+
+.contact-card:hover {
+  background-color: #161666;
+  border-color: var(--accent-gold);
+  color: var(--link-hover);
+}
+
+.contact-card:active {
+  border-style: inset;
+}
+
+.contact-card-name {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.contact-card-handle {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+/* Rainbow Pixel HR */
+.rainbow-hr {
+  border: 0;
+  height: 5px;
+  margin: 2px 0;
+  background: linear-gradient(
+    90deg,
+    #ff3333 0%,
+    #ff9900 17%,
+    #ffff33 34%,
+    #33ff66 51%,
+    #33ccff 68%,
+    #9966ff 85%,
+    #ff66cc 100%
+  );
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #000000;
+}
+
+/* Compact Under Construction Strip */
+.construction-strip {
+  padding: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #ffcc00,
+    #ffcc00 10px,
+    #111111 10px,
+    #111111 20px
+  );
+  border: 2px ridge var(--border-light);
+}
+
+.construction-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background-color: #0b0b2c;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Guestbook Form & Entries
+   ========================================================================== */
+
+.guestbook-form {
+  background-color: var(--panel-inset);
+  border: 2px inset var(--border-mid);
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-field--full {
+  grid-column: 1 / -1;
+}
+
+.form-field label,
+.mood-fieldset legend {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.required-star {
+  color: #ff6666;
+}
+
+.retro-input,
+.retro-textarea {
+  width: 100%;
+  padding: 6px 8px;
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px inset var(--win95-grey);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.88rem;
+}
+
+.retro-textarea {
+  resize: vertical;
+  min-height: 74px;
+}
+
+.mood-fieldset {
+  border: 1px solid #354778;
+  padding: 6px 8px 8px;
+  margin: 0;
+}
+
+.mood-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mood-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background-color: var(--panel-bg-alt);
+  border: 1px solid #44588c;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.76rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.mood-option:has(input:checked) {
+  background-color: #1c2d7a;
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+.mood-option input {
+  margin: 0;
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.char-count {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.retro-button {
+  padding: 6px 14px;
+  background-color: var(--win95-grey);
+  color: #000000;
+  border: 2px outset #ffffff;
+  box-shadow: 1px 1px 0 #000000;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.retro-button:hover:not(:disabled) {
+  background-color: #d4d4d4;
+}
+
+.retro-button:active:not(:disabled) {
+  border-style: inset;
+}
+
+.retro-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.form-status {
+  margin: 8px 0 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.8rem;
+  min-height: 1.2em;
+}
+
+.form-status--ok {
+  color: var(--accent-lime);
+}
+
+.form-status--err {
+  color: #ff7777;
+}
+
+.form-status--info {
+  color: #99ddff;
+}
+
+/* Entries List */
+.entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guestbook-entry {
+  background-color: var(--panel-bg-alt);
+  border: 2px ridge var(--border-mid);
+}
+
+.entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 10px;
+  background-color: #131355;
+  border-bottom: 1px solid #3b4f88;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.8rem;
+}
+
+.entry-author-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.entry-author {
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.entry-location {
+  color: var(--text-muted);
+}
+
+.entry-date {
+  color: #9eb4e4;
+  font-size: 0.74rem;
+}
+
+.entry-message {
+  margin: 0;
+  padding: 9px 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.96rem;
+}
+
+.entries-empty {
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  background-color: var(--panel-inset);
+  border: 1px dashed #4a5f94;
+}
+
+.load-more-wrap {
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Footer: 88x31 Badges & WebRing
+   ========================================================================== */
+
+.site-footer {
+  padding: 14px 12px 16px;
+  border-top: 3px ridge var(--border-mid);
+  background-color: #040420;
+  text-align: center;
+}
+
+.badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.badge-88x31 {
+  display: block;
+  width: 88px;
+  height: 31px;
+  image-rendering: pixelated;
+}
+
+.webring-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  background-color: var(--panel-bg);
+  border: 2px ridge var(--border-mid);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.78rem;
+}
+
+.webring-title {
+  color: var(--accent-gold);
+  font-weight: 700;
+}
+
+.footer-meta {
+  margin: 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.74rem;
+  color: #93a8d8;
+}
+
+/* ==========================================================================
+   Pixel Icons Helper
+   ========================================================================== */
+
+.px-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.px-icon--lg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ==========================================================================
+   404 Page Styling
+   ========================================================================== */
+
+.error-panel {
+  max-width: 560px;
+  margin: 32px auto;
+  text-align: center;
+}
+
+.error-code {
+  margin: 0 0 8px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 3rem;
+  color: var(--accent-gold);
+  text-shadow: 2px 2px 0 #990066;
+}
+
+/* ==========================================================================
+   Responsive & Accessibility
+   ========================================================================== */
+
+@media (max-width: 680px) {
+  body {
+    padding: 8px 6px 18px;
+  }
+
+  .layout-grid {
+    grid-template-columns: 1fr;
+    padding: 8px;
+  }
+
+  .hero-layout {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    padding-left: 12px;
+    white-space: normal;
+  }
+
+  .sparkle-star,
+  .new-badge {
+    animation: none;
+  }
+}

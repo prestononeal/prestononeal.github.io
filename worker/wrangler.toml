@@ -1,0 +1,14 @@
+name = "prestononeal-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGINS = "https://www.prestononeal.com,https://prestononeal.com,https://prestononeal.github.io"
+
+# After running `npx wrangler d1 create prestononeal-db`, paste your database_id below:
+[[d1_databases]]
+binding = "DB"
+database_name = "prestononeal-db"
+database_id = "022a1047-027e-4a74-b506-612dab495f01"

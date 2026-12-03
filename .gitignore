@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+worker/node_modules/
+worker/.wrangler/
+worker/.dev.vars
+worker/.local-dev.sqlite*

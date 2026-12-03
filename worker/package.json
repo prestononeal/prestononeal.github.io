@@ -1,0 +1,14 @@
+{
+  "name": "prestononeal-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler dev",
+    "dev:local": "node dev-server.mjs",
+    "deploy": "npx wrangler deploy",
+    "db:init:local": "npx wrangler d1 execute prestononeal-db --local --file=./schema.sql",
+    "db:init:remote": "npx wrangler d1 execute prestononeal-db --remote --file=./schema.sql",
+    "test": "node --test test/worker.test.mjs"
+  }
+}
